@@ -1,0 +1,10 @@
+{
+  "name": "Hello, SoC",
+  "image": "ghcr.io/vlsizen/hello-soc-riscv-tools:latest",
+  "postCreateCommand": "verilator --version && riscv32-unknown-elf-gcc --version | head -1",
+  "customizations": {
+    "vscode": {
+      "extensions": ["mshr-h.veriloghdl"]
+    }
+  }
+}
