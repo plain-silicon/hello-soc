@@ -42,10 +42,15 @@ module rv32i_fetch (
 
     // -------------------------------------------------------------------------
     // IF/ID pipeline register
-    // Flush on a taken branch or jump (insert a NOP to squash the wrong-path instruction)
+    // Flush on a taken branch or jump (insert a NOP to squash the wrong-path instruction).
+    // The flush is synchronous, so it has its own branch: an asynchronous-reset branch may
+    // test only the reset.
     // -------------------------------------------------------------------------
     always_ff @(posedge clk or negedge rst_n) begin
-        if (!rst_n || pc_load) begin
+        if (!rst_n) begin
+            if_id_pc    <= 32'h0;
+            if_id_instr <= 32'h0000_0013;  // NOP
+        end else if (pc_load) begin
             if_id_pc    <= 32'h0;
             if_id_instr <= 32'h0000_0013;  // NOP
         end else if (!stall) begin
