@@ -5,7 +5,7 @@
 | Mutant | What is wrong | Result | Caught by |
 |---|---|---|---|
 | imm_bit30 | bit 30 treated as a function bit for immediate instructions | KILLED | asm_isa_alu, c_ctest, decode, imm_alu |
-| auipc_reg | AUIPC adds to a register instead of the PC | KILLED | asm_hazards, auipc, c_ctest |
+| auipc_reg | AUIPC adds to a register instead of the PC | KILLED | asm_hazards, auipc, c_ctest, core_regression |
 | flush_over_stall | a flush clears ID/EX even while the bus stall holds it | KILLED | asm_hazards, c_ctest, jal_stall |
 | lbu_whole_word | lbu returns the whole word | KILLED | asm_mem_access, c_ctest, c_hello, soc_soc_mmio |
 | lb_zero_extend | lb zero-extends | KILLED | asm_mem_access, soc_soc_mmio |

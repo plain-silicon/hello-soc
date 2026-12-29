@@ -55,6 +55,7 @@ module rv32i_core_tb;
     // See test.S for full annotation.  Summary of expected results:
     //   x1=5  x2=3  x3=8  x4=13  x5=13  x6=16
     //   x7=1  x8=1  x9=77 x10=52 x11=55
+    //   x12=60 x13=68 x14=72
     // -------------------------------------------------------------------------
     initial begin
         // PC=0  ADDI x1, x0, 5
@@ -87,8 +88,16 @@ module rv32i_core_tb;
         u_imem.mem[13] = 32'h06300593;
         // PC=56 ADDI x11, x0, 55
         u_imem.mem[14] = 32'h03700593;
-        // PC=60 JAL  x0, 0          (halt: infinite loop)
-        u_imem.mem[15] = 32'h0000006F;
+        // PC=60 AUIPC x12, 0       (x12=60)
+        u_imem.mem[15] = 32'h00000617;
+        // PC=64 JALR x13, 13(x12)  (x13=68; 60+13=73 is odd, bit 0 is cleared: jumps to PC=72)
+        u_imem.mem[16] = 32'h00D606E7;
+        // PC=68 ADDI x14, x0, 99  (SKIPPED by JALR)
+        u_imem.mem[17] = 32'h06300713;
+        // PC=72 AUIPC x14, 0       (x14 = the PC itself: 72, or 73 if bit 0 was kept)
+        u_imem.mem[18] = 32'h00000717;
+        // PC=76 JAL  x0, 0          (halt: infinite loop)
+        u_imem.mem[19] = 32'h0000006F;
     end
 
     // -------------------------------------------------------------------------
@@ -123,8 +132,8 @@ module rv32i_core_tb;
         rst_n = 1;
 
         // Run enough cycles for all instructions to complete.
-        // 16 instructions + 5-stage pipeline + 1 load-use stall + 4 flush cycles
-        // (branch=2 + JAL=2) + margin = ~60 cycles
+        // 20 instructions + 5-stage pipeline + 1 load-use stall + 6 flush cycles
+        // (branch=2 + JAL=2 + JALR=2) + margin = ~60 cycles
         repeat(80) @(posedge clk);
 
         $display("");
@@ -140,6 +149,9 @@ module rv32i_core_tb;
         check( 9, 32'd77, "x9  (BEQ taken: got 77 not 99)");
         check(10, 32'd52, "x10 (JAL return addr)");
         check(11, 32'd55, "x11 (JAL jumped over 99, got 55)");
+        check(12, 32'd60, "x12 (AUIPC, base for JALR)");
+        check(13, 32'd68, "x13 (JALR return addr)");
+        check(14, 32'd72, "x14 (JALR odd target: bit 0 cleared)");
 
         $display("");
         if (fail_count == 0)

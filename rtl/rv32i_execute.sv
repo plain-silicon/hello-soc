@@ -108,13 +108,13 @@ module rv32i_execute (
 
     // -------------------------------------------------------------------------
     // PC target selection
-    // Branch: PC + imm_b     JAL: PC + imm_j     JALR: rs1 + imm_i
+    // Branch: PC + imm_b     JAL: PC + imm_j     JALR: rs1 + imm_i, bit 0 cleared
     // -------------------------------------------------------------------------
     logic [31:0] branch_target;
     assign branch_target = id_ex_pc + id_ex_imm;  // for branches
 
     assign pc_load   = branch_taken || id_ex_jal || id_ex_jalr;
-    assign pc_target = id_ex_jalr   ? (rs1_fwd + id_ex_imm) :
+    assign pc_target = id_ex_jalr   ? ((rs1_fwd + id_ex_imm) & ~32'd1) :  // bit 0 = 0
                        id_ex_jal    ? (id_ex_pc + id_ex_imm)  :
                        branch_target;
 
